@@ -11,8 +11,8 @@ frontend, deployed as a single container.
 Start with **Halcyon Freight Ltd** on the landing page: 66% sanctioned ownership, blocked under
 OFAC's 50% rule, from two shareholders neither of whom reaches 50% alone.
 
-> Hosted on a free instance that idles after inactivity, so the **first request after a quiet
-> period takes ~30 seconds** while the container wakes. Everything after that is immediate.
+*Hosted on a free instance that idles after inactivity — the first request after a quiet period
+takes ~30 seconds while the container wakes. Everything after that is immediate.*
 
 > **All data in this application is synthetic.** Company names, individuals, sanctions listings
 > and PEP designations are fictional and generated for demonstration. Nothing here refers to a
@@ -155,8 +155,10 @@ itself could not use an index at all.
 
 ### Dataset
 
-Roughly **1,600 companies, 750 individuals and 4,000+ relationships** — the scale the free c0
-instance is sized for. Built in two parts by `scripts/dataset.py`:
+**1,115 companies, 489 individuals and roughly 5,300 relationships** — the scale the free c0
+instance is sized for. The live *Registry contents* panel reports these same counts straight from
+the database, so the figures here and in the running app agree. Built in two parts by
+`scripts/dataset.py`:
 
 - **Curated scenarios**, hand-authored so each query has a deliberate, reproducible case: a
   diamond that reconverges, a sanctions aggregate that crosses 50%, one that lands at 48.98%,
@@ -467,9 +469,9 @@ instance region, which is why requests are batched (`fetch_risk_flags` decorates
 set in one call) and issued concurrently, and why the frontend fires its four requests in
 parallel rather than in sequence.
 
-**If the application feels slow, check the region before the queries.** A CognoDB instance in a
-region near the hosting provider turns a 250 ms round trip into a 20 ms one, which is worth more
-than any query tuning in this repository.
+**If the application feels slow, check the region before the queries.** Co-locating the service
+with the database took the round trip from 250 ms to **~75 ms** in this deployment — worth more
+than any query tuning in this repository. See [Deployment](#deployment) for the measurements.
 
 ---
 
@@ -480,7 +482,7 @@ pip install -r requirements-dev.txt
 pytest -q
 ```
 
-18 tests, no database required. They cover the sanctions frontier rule (including the 111%
+19 tests, no database required. They cover the sanctions frontier rule (including the 111%
 double-counting case it prevents), the 48.98% near-miss boundary, the reconverging diamond,
 referential integrity of the seed data, and determinism of generation.
 
