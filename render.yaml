@@ -9,6 +9,11 @@ services:
     name: strata
     runtime: docker
     plan: free
+    # The CognoDB instance is hosted in the US. Every request costs one or two
+    # Bolt round trips, so co-locating the service with the database is the
+    # single largest lever on response time — it turns a ~250ms cross-continent
+    # hop into an intra-region one.
+    region: oregon
     dockerfilePath: ./Dockerfile
     # Liveness, not readiness. /api/health returns 503 when CognoDB is
     # unreachable; pointing the platform check at it would restart-loop a
