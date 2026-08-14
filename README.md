@@ -6,6 +6,14 @@ screen the result against sanctions and politically exposed persons.
 Built on **CognoDB** (openCypher over Bolt), a **FastAPI** backend and a **React + TypeScript**
 frontend, deployed as a single container.
 
+### ▶ [Live demo — strata-tsg6.onrender.com](https://strata-tsg6.onrender.com)
+
+Start with **Halcyon Freight Ltd** on the landing page: 66% sanctioned ownership, blocked under
+OFAC's 50% rule, from two shareholders neither of whom reaches 50% alone.
+
+> Hosted on a free instance that idles after inactivity, so the **first request after a quiet
+> period takes ~30 seconds** while the container wakes. Everything after that is immediate.
+
 > **All data in this application is synthetic.** Company names, individuals, sanctions listings
 > and PEP designations are fictional and generated for demonstration. Nothing here refers to a
 > real person or entity, and every sanctions reference is tagged `FICTIONAL-`.
@@ -484,9 +492,31 @@ Deployed as a **single container** — FastAPI serves the built frontend from `w
 there is one origin, no CORS configuration in production, one URL and one set of environment
 variables.
 
+Running at **<https://strata-tsg6.onrender.com>**.
+
 On [Render](https://render.com): **New → Blueprint**, point it at this repository. `render.yaml`
 declares the service; `COGNODB_URI` and `COGNODB_PASSWORD` are marked `sync: false`, so Render
 prompts for them and stores them in its own environment — they are never committed.
+
+### Why the service is pinned to `us-west`
+
+Every endpoint costs one or two Bolt round trips, and at this dataset size the queries themselves
+are effectively free — response time is almost entirely network. So the distance between the
+*service* and the *database* is the only latency lever that matters, and it is worth spending the
+one line in `render.yaml` to control it:
+
+| Hop | Round trip |
+| --- | --- |
+| Laptop in India → CognoDB | ~250 ms |
+| Render `us-west` → CognoDB | **~75 ms** |
+
+Co-locating the container with the database cut the database hop roughly threefold. Moving the
+*database* closer to the developer would have optimised the wrong hop — it would have made the
+hosted demo slower, not faster, because in production no request originates from the laptop.
+
+The remaining latency a visitor sees is their own distance to Oregon, which no amount of tuning
+from here can change. Pages issue their queries concurrently, so a company view costs one round
+trip's wait rather than four.
 
 > The free tier idles after inactivity, so the **first request after a quiet period takes ~30
 > seconds** to wake the container.
